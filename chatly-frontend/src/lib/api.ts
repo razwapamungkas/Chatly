@@ -6,14 +6,23 @@ export function getApiBaseUrl(): string {
 }
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-    cache: 'no-store',
-  });
+  const baseUrl = getApiBaseUrl();
+  let response: Response;
+
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers ?? {}),
+      },
+      cache: 'no-store',
+    });
+  } catch {
+    throw new Error(
+      `Tidak dapat terhubung ke server backend (${baseUrl}). Pastikan backend sudah berjalan dan .env sudah terisi.`,
+    );
+  }
 
   if (!response.ok) {
     let errorMessage = `Terjadi kesalahan (${response.status})`;

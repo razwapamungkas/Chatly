@@ -13,6 +13,13 @@ export function configureApp(app: INestApplication): void {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+  if (
+    allowedOrigins.includes('http://localhost:3000') &&
+    !allowedOrigins.includes('http://127.0.0.1:3000')
+  ) {
+    allowedOrigins.push('http://127.0.0.1:3000');
+  }
+
   app.enableCors({
     origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
