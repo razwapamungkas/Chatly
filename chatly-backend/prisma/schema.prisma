@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Room {
+  id        String    @id @default(uuid())
+  code      String    @unique // Slug pendek untuk link undangan, misal: "x8K2pL"
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@index([code])
+  @@map("rooms")
+}
+
+model Message {
+  id          String   @id @default(uuid())
+  content     String   @db.Text
+  senderId    String   // guestId dari LocalStorage pengguna
+  senderName  String
+  senderColor String   @default("#3B82F6")
+  roomId      String   @map("room_id")
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([roomId, createdAt])
+  @@map("messages")
+}
